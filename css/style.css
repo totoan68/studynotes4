@@ -1,0 +1,36 @@
+body{
+  background: radial-gradient(circle at top,#6366f1,#06b6d4);
+  min-height:100vh;
+  font-family: 'Segoe UI';
+}
+
+.glass{
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+}
+
+.navbar{
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+}
+
+.card{
+  border:none;
+  border-radius:20px;
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-8px);
+  box-shadow:0 20px 40px rgba(0,0,0,0.2);
+}
+
+.btn-primary{
+  background:linear-gradient(135deg,#6366f1,#06b6d4);
+  border:none;
+  border-radius:12px;
+}
+
+.badge{
+  background:linear-gradient(135deg,#6366f1,#06b6d4);
+}
