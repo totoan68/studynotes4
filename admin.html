@@ -1,46 +1,389 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head>
-<meta charset="UTF-8">
-<title>Admin</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StudyNotes Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css"/>
+
+    <link rel="stylesheet" href="./css/style.css">
+
 </head>
 
-<body class="p-4">
+<body class="bg-deep-light">
 
-<div id="loginBox">
-<h3>🔐 Login</h3>
-<input id="user" class="form-control mb-2" placeholder="admin">
-<input id="pass" type="password" class="form-control mb-2" placeholder="123">
-<button onclick="login()" class="btn btn-primary">Login</button>
+<div id="loader-wrapper">
+    <div class="loader"></div>
 </div>
 
-<div id="adminPanel" style="display:none;">
+<div class="d-flex min-vh-100">
 
-<h2 class="mb-3">⚡ Dashboard</h2>
+    <!-- SIDEBAR -->
 
-<div class="row mb-3">
-<div class="col"><div class="card p-3">📄 Tổng: <span id="total"></span></div></div>
-<div class="col"><div class="card p-3">👁️ Views: <span id="views"></span></div></div>
+    <aside class="admin-sidebar p-4">
+
+        <div class="d-flex align-items-center mb-5 gap-3">
+
+            <div class="brand-icon-box">
+
+                <i class="fa-solid fa-user-shield"></i>
+
+            </div>
+
+            <div>
+
+                <h4 class="fw-bold m-0 text-gradient">
+                    AdminPanel
+                </h4>
+
+                <small class="text-muted">
+                    StudyNotes Dashboard
+                </small>
+
+            </div>
+
+        </div>
+
+        <ul class="nav flex-column gap-3">
+
+            <li class="nav-item">
+
+                <a class="nav-link admin-nav-link active" href="#">
+
+                    <i class="fa-solid fa-chart-pie me-2"></i>
+
+                    Dashboard
+
+                </a>
+
+            </li>
+
+            <li class="nav-item">
+
+                <a class="nav-link admin-nav-link" href="index.html">
+
+                    <i class="fa-solid fa-house me-2"></i>
+
+                    Trang chủ
+
+                </a>
+
+            </li>
+
+            <li class="nav-item">
+
+                <a class="nav-link admin-nav-link" href="#">
+
+                    <i class="fa-solid fa-book me-2"></i>
+
+                    Tài liệu
+
+                </a>
+
+            </li>
+
+            <li class="nav-item">
+
+                <a class="nav-link admin-nav-link" href="#">
+
+                    <i class="fa-solid fa-users me-2"></i>
+
+                    Người dùng
+
+                </a>
+
+            </li>
+
+        </ul>
+
+        <div class="admin-sidebar-footer mt-auto pt-5">
+
+            <div class="glass-mini-card">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="online-dot"></div>
+
+                    <div>
+
+                        <h6 class="m-0 fw-bold">
+                            API Connected
+                        </h6>
+
+                        <small class="text-muted">
+                            Realtime Database
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+
+    <main class="flex-grow-1 p-4 p-lg-5">
+
+        <!-- HEADER -->
+
+        <header class="admin-header mb-5">
+
+            <div>
+
+                <h1 class="fw-bold display-6 mb-2">
+
+                    👋 Xin chào Admin
+
+                </h1>
+
+                <p class="text-muted m-0">
+
+                    Quản lý và duyệt tài liệu StudyNotes
+
+                </p>
+
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="profile-avatar">
+
+                    <i class="fa-solid fa-user"></i>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- STATS -->
+
+        <div class="row g-4 mb-5">
+
+            <div class="col-md-4">
+
+                <div class="stats-card" data-aos="zoom-in">
+
+                    <div class="stats-icon green">
+
+                        <i class="fa-solid fa-book"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h3 class="fw-bold mb-1">
+                            120+
+                        </h3>
+
+                        <p class="text-muted m-0">
+                            Tổng tài liệu
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="stats-card" data-aos="zoom-in" data-aos-delay="100">
+
+                    <div class="stats-icon blue">
+
+                        <i class="fa-solid fa-circle-check"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h3 class="fw-bold mb-1">
+                            89
+                        </h3>
+
+                        <p class="text-muted m-0">
+                            Đã duyệt
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="stats-card" data-aos="zoom-in" data-aos-delay="200">
+
+                    <div class="stats-icon orange">
+
+                        <i class="fa-solid fa-clock"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h3 class="fw-bold mb-1">
+                            31
+                        </h3>
+
+                        <p class="text-muted m-0">
+                            Chờ duyệt
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CHART -->
+
+        <div class="card card-admin-glass p-4 mb-5" data-aos="fade-up">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <h5 class="fw-bold m-0">
+
+                    📊 Thống kê hệ thống
+
+                </h5>
+
+                <span class="badge bg-success-subtle text-success">
+
+                    Live Data
+
+                </span>
+
+            </div>
+
+            <div style="height:350px;">
+
+                <canvas id="adminChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <!-- TABLE -->
+
+        <div class="card card-admin-glass overflow-hidden" data-aos="fade-up">
+
+            <div class="card-header bg-transparent border-0 p-4">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <h5 class="fw-bold m-0">
+
+                            📚 Danh sách tài liệu
+
+                        </h5>
+
+                        <small class="text-muted">
+
+                            Quản lý bài đăng của người dùng
+
+                        </small>
+
+                    </div>
+
+                    <button class="btn btn-success">
+
+                        <i class="fa-solid fa-plus me-2"></i>
+
+                        Thêm mới
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-custom-dark align-middle mb-0">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Tên tài liệu</th>
+
+                            <th>Môn học</th>
+
+                            <th>Trạng thái</th>
+
+                            <th>Lượt xem</th>
+
+                            <th class="text-end">
+                                Hành động
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="tableBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </main>
+
 </div>
 
-<input id="title" class="form-control mb-2" placeholder="Tên">
-<input id="subject" class="form-control mb-2" placeholder="Môn">
-<input id="year" class="form-control mb-2" placeholder="Năm">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<button id="btnAdd" class="btn btn-success mb-3">💾 Save</button>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
 
-<table class="table table-hover shadow">
-<tbody id="adminList"></tbody>
-</table>
+<script>
 
-</div>
+AOS.init({
+    duration:1000,
+    once:true
+})
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="js/app.js"></script>
+window.addEventListener("load", function () {
+
+    setTimeout(function () {
+
+        document.getElementById("loader-wrapper").style.display = "none";
+
+    }, 700);
+
+});
+
+</script>
+
+<script src="./json/app.js"></script>
+
+<script src="./json/admin.js"></script>
 
 </body>
+
 </html>
