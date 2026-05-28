@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - StudyNotes</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: rgba(99, 102, 241, 0.15);
+            --bg-dark: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --radius-lg: 24px;
+            --radius-md: 14px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            background-color: var(--bg-dark);
+            position: relative;
+        }
+
+        /* Ambient Lighting Background Effects */
+        .bg-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(130px);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .glow-1 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, #4f46e5 0%, transparent 70%);
+            top: -100px;
+            left: -100px;
+            animation: pulseGlow 10s infinite alternate;
+        }
+
+        .glow-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #db2777 0%, transparent 70%);
+            bottom: -100px;
+            right: -100px;
+            animation: pulseGlow 8s infinite alternate-reverse;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.4; }
+            100% { transform: scale(1.15) translate(30px, 20px); opacity: 0.55; }
+        }
+
+        /* Glassmorphism Auth Card */
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 45px 40px;
+            border-radius: var(--radius-lg);
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(24px) saturate(120%);
+            -webkit-backdrop-filter: blur(24px) saturate(120%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: cardEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes cardEntrance {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Premium Brand Typography */
+        .logo {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius-md);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #818cf8 0%, #4f46e5 100%);
+            color: #fff;
+            font-size: 26px;
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+            transition: var(--transition);
+        }
+
+        .login-card:hover .logo {
+            transform: translateY(-3px) rotate(5deg);
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+            background: linear-gradient(to right, #f8fafc, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14.5px;
+            font-weight: 400;
+        }
+
+        .form-label {
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        /* Modernized Input System */
+        .input-group-custom {
+            position: relative;
+        }
+
+        .form-control {
+            height: 54px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            color: var(--text-main) !important;
+            padding: 0 20px 0 48px;
+            font-size: 15px;
+            font-weight: 400;
+            transition: var(--transition);
+        }
+
+        .form-control::placeholder {
+            color: #64748b;
+        }
+
+        .form-control:focus {
+            background: rgba(15, 23, 42, 0.8);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+
+        .input-group-custom i.input-icon {
+            position: absolute;
+            top: 50%;
+            left: 18px;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 16px;
+            transition: var(--transition);
+            pointer-events: none;
+        }
+
+        .form-control:focus + i.input-icon {
+            color: var(--primary);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #64748b;
+            font-size: 15px;
+            padding: 5px;
+            transition: var(--transition);
+        }
+
+        .toggle-password:hover {
+            color: #cbd5e1;
+        }
+
+        /* Premium Buttons */
+        .btn-login {
+            height: 54px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* Inputs & Interactive links */
+        .form-check-input {
+            background-color: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .form-check-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .link-interactive {
+            color: var(--primary) !important;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .link-interactive:hover {
+            color: #818cf8 !important;
+            text-decoration: underline !important;
+        }
+
+        .bottom-link {
+            font-size: 14.5px;
+            color: var(--text-muted);
+        }
+
+        /* Error System */
+        .error-text {
+            font-size: 12.5px;
+            color: #f87171;
+            margin-top: 6px;
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Custom Modern Toast Overrides */
+        .toast-container-custom {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 1050;
+        }
+
+        .toast-custom {
+            background: rgba(15, 23, 42, 0.85) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: var(--text-main);
+            min-width: 300px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .toast-custom.success-toast { border-left: 4px solid #10b981; }
+        .toast-custom.danger-toast { border-left: 4px solid #ef4444; }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+
+    <div class="login-card">
+
+        <div class="text-center mb-4">
+            <div class="logo">
+                <i class="fa-solid fa-book-bookmark"></i>
+            </div>
+            <h2 class="title">StudyNotes</h2>
+            <p class="subtitle mt-1">Chào mừng bạn quay trở lại</p>
+        </div>
+
+        <form id="loginForm" novalidate>
+
+            <div class="mb-3">
+                <label class="form-label" for="username">Email / Username</label>
+                <div class="input-group-custom">
+                    <input type="text" id="username" class="form-control" placeholder="Nhập tên đăng nhập...">
+                    <i class="fa-solid fa-user input-icon"></i>
+                </div>
+                <div class="error-text" id="usernameError">
+                    <i class="fa-solid fa-circle-exclamation"></i> Tên đăng nhập không được để trống
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="password">Mật khẩu</label>
+                <div class="input-group-custom">
+                    <input type="password" id="password" class="form-control" placeholder="Nhập mật khẩu...">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <span class="toggle-password" id="togglePassword">
+                        <i class="fa-solid fa-eye"></i>
+                    </span>
+                </div>
+                <div class="error-text" id="passwordError">
+                    <i class="fa-solid fa-circle-exclamation"></i> Mật khẩu phải chứa tối thiểu 6 ký tự
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check m-0">
+                    <input class="form-check-input" type="checkbox" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">Ghi nhớ đăng nhập</label>
+                </div>
+                <a href="#" class="link-interactive small">Quên mật khẩu?</a>
+            </div>
+
+            <button type="submit" class="btn-login w-100" id="submitBtn">
+                <span class="btn-text">Đăng nhập</span>
+                <div class="spinner-border spinner-border-sm text-light d-none" role="status" id="loadingSpinner"></div>
+            </button>
+
+        </form>
+
+        <div class="text-center mt-4 bottom-link">
+            Chưa có tài khoản? <a href="#" class="link-interactive">Đăng ký ngay</a>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="index.html" class="text-muted text-decoration-none small transition-all d-inline-flex align-items-center gap-2" style="transition: var(--transition);">
+                <i class="fa-solid fa-arrow-left-long" style="font-size: 13px;"></i> Quay về trang chủ
+            </a>
+        </div>
+
+    </div>
+
+    <div class="toast-container-custom">
+        <div id="loginToast" class="toast toast-custom align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex p-2">
+                <div class="toast-body d-flex align-items-center gap-2" id="toastMessage">
+                    </div>
+                <button type="button" class="btn-close btn-close-white m-auto me-2" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Accounts Validation Payload
+        const DEMO_USER = {
+            username: "admin",
+            password: "123456"
+        };
+
+        // Reactive Password Exposure Modality
+        $("#togglePassword").click(function(){
+            const passwordInput = $("#password");
+            const isPassword = passwordInput.attr("type") === "password";
+            
+            passwordInput.attr("type", isPassword ? "text" : "password");
+            $(this).find("i").toggleClass("fa-eye fa-eye-slash");
+        });
+
+        // Globalized System Toast Component Control
+        function showToast(message, isSuccess = true){
+            const toastEl = $("#loginToast");
+            const messageContainer = $("#toastMessage");
+            
+            toastEl.removeClass("success-toast danger-toast");
+            
+            if(isSuccess){
+                toastEl.addClass("success-toast");
+                messageContainer.html(`<i class="fa-solid fa-circle-check text-success fs-5"></i> <span>${message}</span>`);
+            } else {
+                toastEl.addClass("danger-toast");
+                messageContainer.html(`<i class="fa-solid fa-circle-xmark text-danger fs-5"></i> <span>${message}</span>`);
+            }
+
+            const nativeToast = new bootstrap.Toast(toastEl[0]);
+            nativeToast.show();
+        }
+
+        // Structural Form Evaluation Guard
+        function validateForm(){
+            let isValid = true;
+            const username = $("#username").val().trim();
+            const password = $("#password").val().trim();
+
+            if(username === ""){
+                $("#usernameError").css("display", "flex");
+                isValid = false;
+            } else {
+                $("#usernameError").hide();
+            }
+
+            if(password.length < 6){
+                $("#passwordError").css("display", "flex");
+                isValid = false;
+            } else {
+                $("#passwordError").hide();
+            }
+
+            return isValid;
+        }
+
+        // Intercepting Submit Events Engine
+        $("#loginForm").submit(function(e){
+            e.preventDefault();
+
+            if(!validateForm()) return;
+
+            // UI Mutation Layer to Asynchronous Processing State
+            $("#loadingSpinner").removeClass("d-none");
+            $(".btn-text").text("Đang xác thực...");
+            $("#submitBtn").prop("disabled", true);
+
+            // Simulating API Communication Runtime Latency
+            setTimeout(() => {
+                const username = $("#username").val().trim();
+                const password = $("#password").val().trim();
+
+                if(username === DEMO_USER.username && password === DEMO_USER.password){
+                    localStorage.setItem("isLoggedIn", "true");
+                    localStorage.setItem("username", username);
+
+                    if($("#rememberMe").is(":checked")){
+                        localStorage.setItem("rememberUser", username);
+                    } else {
+                        localStorage.removeItem("rememberUser");
+                    }
+
+                    showToast("Đăng nhập thành công! Đang chuyển hướng...", true);
+
+                    // Client-Side Router Simulation
+                    setTimeout(() => {
+                        window.location.href = "admin.html";
+                    }, 1200);
+
+                } else {
+                    showToast("Tài khoản hoặc mật khẩu không chính xác!", false);
+                    $("#loadingSpinner").addClass("d-none");
+                    $(".btn-text").text("Đăng nhập");
+                    $("#submitBtn").prop("disabled", false);
+                }
+            }, 1200);
+        });
+
+        // Lifecycle Hook on Initialization
+        $(document).ready(function(){
+            const rememberedUser = localStorage.getItem("rememberUser");
+            if(rememberedUser){
+                $("#username").val(rememberedUser);
+                $("#rememberMe").prop("checked", true);
+            }
+        });
+    </script>
+</body>
+</html>

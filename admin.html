@@ -1,389 +1,631 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang quản lý - StudyNotes</title>
 
-    <title>StudyNotes Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: rgba(99, 102, 241, 0.15);
+            --bg-dark: #0f172a;
+            --bg-sidebar: rgba(15, 23, 42, 0.4);
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-card: rgba(15, 23, 42, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --radius-lg: 24px;
+            --radius-md: 14px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
 
-    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css"/>
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            position: relative;
+        }
 
-    <link rel="stylesheet" href="./css/style.css">
+        /* Ambient Background */
+        .bg-glow {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .glow-1 { width: 500px; height: 500px; background: radial-gradient(circle, #4f46e5 0%, transparent 70%); top: -100px; right: -100px; }
+        .glow-2 { width: 400px; height: 400px; background: radial-gradient(circle, #db2777 0%, transparent 70%); bottom: -100px; left: -100px; }
 
+        /* App Layout Structure */
+        .wrapper {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Sidebar Glassmorphism */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-left: 10px;
+            margin-bottom: 40px;
+        }
+
+        .sidebar-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, #818cf8 0%, #4f46e5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+        }
+
+        .sidebar-title {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(to right, #f8fafc, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+        }
+
+        .nav-item a:hover, .nav-item.active a {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--primary);
+            padding-left: 14px;
+        }
+
+        .nav-item.active a {
+            background: var(--primary-light);
+            color: #818cf8;
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Main Content Container */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            max-height: 100vh;
+            overflow-y: auto;
+        }
+
+        /* Top Header Component */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title h1 {
+            font-size: 26px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .page-title p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin: 5px 0 0 0;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #818cf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* Stat Grid Cards */
+        .stat-card {
+            background: var(--glass-card);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .stat-info h3 {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .stat-info p {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .icon-blue { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .icon-purple { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
+        .icon-pink { background: rgba(219, 39, 119, 0.15); color: #db2777; }
+
+        /* Glassmorphism Table Component */
+        .data-section {
+            background: var(--glass-card);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .table-custom {
+            margin: 0;
+        }
+
+        .table-custom th {
+            background: transparent !important;
+            color: var(--text-muted) !important;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 16px;
+            border-bottom: 1px solid var(--glass-border) !important;
+        }
+
+        .table-custom td {
+            background: transparent !important;
+            color: var(--text-main) !important;
+            padding: 16px;
+            vertical-align: middle;
+            font-size: 14.5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+        }
+
+        .badge-custom {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-success { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .badge-warning { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+
+        .btn-action {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: var(--transition);
+        }
+
+        .btn-action:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .btn-logout {
+            margin-top: auto;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444 !important;
+            border: 1px solid rgba(239, 68, 68, 0.15);
+        }
+
+        .btn-logout:hover {
+            background: #ef4444 !important;
+            color: white !important;
+            border-color: #ef4444 !important;
+            padding-left: 18px !important;
+            border-left: none !important;
+        }
+
+        /* Thêm style tùy chỉnh nhẹ cho Input bên trong Modal */
+        .modal-input-custom {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--glass-border) !important;
+            color: var(--text-main) !important;
+            border-radius: 10px !important;
+            padding: 12px 16px !important;
+        }
+        .modal-input-custom:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
+        }
+        .modal-input-custom option {
+            background: #0f172a;
+            color: var(--text-main);
+        }
+    </style>
 </head>
+<body>
 
-<body class="bg-deep-light">
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
 
-<div id="loader-wrapper">
-    <div class="loader"></div>
-</div>
-
-<div class="d-flex min-vh-100">
-
-    <!-- SIDEBAR -->
-
-    <aside class="admin-sidebar p-4">
-
-        <div class="d-flex align-items-center mb-5 gap-3">
-
-            <div class="brand-icon-box">
-
-                <i class="fa-solid fa-user-shield"></i>
-
-            </div>
-
-            <div>
-
-                <h4 class="fw-bold m-0 text-gradient">
-                    AdminPanel
-                </h4>
-
-                <small class="text-muted">
-                    StudyNotes Dashboard
-                </small>
-
-            </div>
-
-        </div>
-
-        <ul class="nav flex-column gap-3">
-
-            <li class="nav-item">
-
-                <a class="nav-link admin-nav-link active" href="#">
-
-                    <i class="fa-solid fa-chart-pie me-2"></i>
-
-                    Dashboard
-
-                </a>
-
-            </li>
-
-            <li class="nav-item">
-
-                <a class="nav-link admin-nav-link" href="index.html">
-
-                    <i class="fa-solid fa-house me-2"></i>
-
-                    Trang chủ
-
-                </a>
-
-            </li>
-
-            <li class="nav-item">
-
-                <a class="nav-link admin-nav-link" href="#">
-
-                    <i class="fa-solid fa-book me-2"></i>
-
-                    Tài liệu
-
-                </a>
-
-            </li>
-
-            <li class="nav-item">
-
-                <a class="nav-link admin-nav-link" href="#">
-
-                    <i class="fa-solid fa-users me-2"></i>
-
-                    Người dùng
-
-                </a>
-
-            </li>
-
-        </ul>
-
-        <div class="admin-sidebar-footer mt-auto pt-5">
-
-            <div class="glass-mini-card">
-
-                <div class="d-flex align-items-center gap-3">
-
-                    <div class="online-dot"></div>
-
-                    <div>
-
-                        <h6 class="m-0 fw-bold">
-                            API Connected
-                        </h6>
-
-                        <small class="text-muted">
-                            Realtime Database
-                        </small>
-
-                    </div>
-
+    <div class="wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo">
+                    <i class="fa-solid fa-book-bookmark"></i>
                 </div>
-
+                <span class="sidebar-title">StudyNotes</span>
             </div>
 
-        </div>
+            <ul class="nav-menu">
+                <li class="nav-item active">
+                    <a href="#"><i class="fa-solid fa-chart-pie"></i> Tổng quan</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#"><i class="fa-solid fa-note-sticky"></i> Quản lý ghi chú</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#"><i class="fa-solid fa-folder"></i> Danh mục</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#"><i class="fa-solid fa-users"></i> Người dùng</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#"><i class="fa-solid fa-gear"></i> Cấu hình</a>
+                </li>
+                <li class="nav-item mt-4">
+                    <a href="#" class="btn-logout" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a>
+                </li>
+            </ul>
+        </aside>
 
-    </aside>
-
-    <!-- MAIN -->
-
-    <main class="flex-grow-1 p-4 p-lg-5">
-
-        <!-- HEADER -->
-
-        <header class="admin-header mb-5">
-
-            <div>
-
-                <h1 class="fw-bold display-6 mb-2">
-
-                    👋 Xin chào Admin
-
-                </h1>
-
-                <p class="text-muted m-0">
-
-                    Quản lý và duyệt tài liệu StudyNotes
-
-                </p>
-
-            </div>
-
-            <div class="admin-profile">
-
-                <div class="profile-avatar">
-
-                    <i class="fa-solid fa-user"></i>
-
+        <main class="main-content">
+            <header class="top-header">
+                <div class="page-title">
+                    <h1>Bảng điều khiển</h1>
+                    <p>Chào mừng bạn trở lại hệ thống quản trị.</p>
                 </div>
-
-            </div>
-
-        </header>
-
-        <!-- STATS -->
-
-        <div class="row g-4 mb-5">
-
-            <div class="col-md-4">
-
-                <div class="stats-card" data-aos="zoom-in">
-
-                    <div class="stats-icon green">
-
-                        <i class="fa-solid fa-book"></i>
-
+                <div class="user-profile">
+                    <div class="user-avatar" id="avatarText">A</div>
+                    <div class="user-info">
+                        <div class="fw-bold small" id="displayUsername">Admin</div>
+                        <div class="text-muted" style="font-size: 11px;">Quản trị viên</div>
                     </div>
-
-                    <div>
-
-                        <h3 class="fw-bold mb-1">
-                            120+
-                        </h3>
-
-                        <p class="text-muted m-0">
-                            Tổng tài liệu
-                        </p>
-
-                    </div>
-
                 </div>
+            </header>
 
-            </div>
-
-            <div class="col-md-4">
-
-                <div class="stats-card" data-aos="zoom-in" data-aos-delay="100">
-
-                    <div class="stats-icon blue">
-
-                        <i class="fa-solid fa-circle-check"></i>
-
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Tổng số ghi chú</h3>
+                            <p>0</p>
+                        </div>
+                        <div class="stat-icon icon-blue">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </div>
                     </div>
-
-                    <div>
-
-                        <h3 class="fw-bold mb-1">
-                            89
-                        </h3>
-
-                        <p class="text-muted m-0">
-                            Đã duyệt
-                        </p>
-
-                    </div>
-
                 </div>
-
-            </div>
-
-            <div class="col-md-4">
-
-                <div class="stats-card" data-aos="zoom-in" data-aos-delay="200">
-
-                    <div class="stats-icon orange">
-
-                        <i class="fa-solid fa-clock"></i>
-
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Tài khoản hoạt động</h3>
+                            <p>432</p>
+                        </div>
+                        <div class="stat-icon icon-purple">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
                     </div>
-
-                    <div>
-
-                        <h3 class="fw-bold mb-1">
-                            31
-                        </h3>
-
-                        <p class="text-muted m-0">
-                            Chờ duyệt
-                        </p>
-
-                    </div>
-
                 </div>
-
-            </div>
-
-        </div>
-
-        <!-- CHART -->
-
-        <div class="card card-admin-glass p-4 mb-5" data-aos="fade-up">
-
-            <div class="d-flex justify-content-between align-items-center mb-4">
-
-                <h5 class="fw-bold m-0">
-
-                    📊 Thống kê hệ thống
-
-                </h5>
-
-                <span class="badge bg-success-subtle text-success">
-
-                    Live Data
-
-                </span>
-
-            </div>
-
-            <div style="height:350px;">
-
-                <canvas id="adminChart"></canvas>
-
-            </div>
-
-        </div>
-
-        <!-- TABLE -->
-
-        <div class="card card-admin-glass overflow-hidden" data-aos="fade-up">
-
-            <div class="card-header bg-transparent border-0 p-4">
-
-                <div class="d-flex justify-content-between align-items-center">
-
-                    <div>
-
-                        <h5 class="fw-bold m-0">
-
-                            📚 Danh sách tài liệu
-
-                        </h5>
-
-                        <small class="text-muted">
-
-                            Quản lý bài đăng của người dùng
-
-                        </small>
-
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Dung lượng lưu trữ</h3>
+                            <p>84.2 GB</p>
+                        </div>
+                        <div class="stat-icon icon-pink">
+                            <i class="fa-solid fa-cloud"></i>
+                        </div>
                     </div>
+                </div>
+            </div>
 
-                    <button class="btn btn-success">
-
-                        <i class="fa-solid fa-plus me-2"></i>
-
-                        Thêm mới
-
+            <div class="data-section">
+                <div class="section-header">
+                    <h2>Ghi chú tải lên gần đây</h2>
+                    <button class="btn btn-primary btn-sm rounded-3 px-3" style="font-size: 13px;" data-bs-toggle="modal" data-bs-target="#addDocModal">
+                        <i class="fa-solid fa-plus me-1"></i> Thêm tài liệu
                     </button>
-
                 </div>
-
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>Tiêu đề tài liệu</th>
+                                <th>Người đăng</th>
+                                <th>Ngày tạo</th>
+                                <th>Trạng thái</th>
+                                <th class="text-end">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
             </div>
+        </main>
+    </div>
 
-            <div class="table-responsive">
-
-                <table class="table table-custom-dark align-middle mb-0">
-
-                    <thead>
-
-                        <tr>
-
-                            <th>ID</th>
-
-                            <th>Tên tài liệu</th>
-
-                            <th>Môn học</th>
-
-                            <th>Trạng thái</th>
-
-                            <th>Lượt xem</th>
-
-                            <th class="text-end">
-                                Hành động
-                            </th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody id="tableBody"></tbody>
-
-                </table>
-
+    <div class="modal fade" id="addDocModal" tabindex="-1" aria-hidden="true" style="backdrop-filter: blur(8px);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: rgba(15, 23, 42, 0.95); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); color: var(--text-main);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" style="font-size: 18px;"><i class="fa-solid fa-file-circle-plus text-primary me-2"></i>Thêm tài liệu mới</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <form id="addDocForm">
+                        <div class="mb-3">
+                            <label for="docTitleInput" class="form-label" style="color: #cbd5e1; font-size: 14px; font-weight: 500;">Tiêu đề tài liệu</label>
+                            <input type="text" id="docTitleInput" class="form-control modal-input-custom" placeholder="Nhập tên tài liệu của bạn..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="docStatusInput" class="form-label" style="color: #cbd5e1; font-size: 14px; font-weight: 500;">Trạng thái ban đầu</label>
+                            <select id="docStatusInput" class="form-select modal-input-custom" style="appearance: auto;">
+                                <option value="Chờ xử lý" selected>Chờ xử lý</option>
+                                <option value="Đã duyệt">Đã duyệt</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-action" data-bs-dismiss="modal" style="padding: 10px 20px; border-radius: 8px;">Hủy bỏ</button>
+                    <button type="button" id="saveDocBtn" class="btn btn-primary" style="padding: 10px 24px; border-radius: 8px; font-size: 14px; background-color: var(--primary); border-color: var(--primary);">Lưu tài liệu</button>
+                </div>
             </div>
-
         </div>
+    </div>
 
-    </main>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-</div>
+    <script>
+        $(document).ready(function() {
+            // ==========================================
+            // MIDDLEWARE BẢO MẬT ĐĂNG NHẬP
+            // ==========================================
+            const isLoggedIn = localStorage.getItem("isLoggedIn");
+            const username = localStorage.getItem("username");
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            if (isLoggedIn !== "true" || !username) {
+                window.location.href = "login.html";
+                return;
+            }
 
-<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+            $("#displayUsername").text(username);
+            $("#avatarText").text(username.charAt(0).toUpperCase());
 
-<script>
+            $("#logoutBtn").click(function(e) {
+                e.preventDefault();
+                localStorage.removeItem("isLoggedIn");
+                localStorage.removeItem("username");
+                window.location.href = "login.html";
+            });
 
-AOS.init({
-    duration:1000,
-    once:true
-})
+            // ==========================================
+            // LOGIC QUẢN LÝ TÀI LIỆU (THÊM / XÓA / DUYỆT)
+            // ==========================================
 
-window.addEventListener("load", function () {
+            // Dữ liệu mẫu khởi tạo ban đầu nếu chưa tồn tại
+            const DEFAULT_DOCUMENTS = [
+                { id: 1, title: "Bài tập giải tích mạch nâng cao", author: "Nguyễn Văn A", date: "28/05/2026", status: "Đã duyệt" },
+                { id: 2, title: "Tóm tắt lý thuyết Triết Học Mác-Lênin", author: "Trần Thị B", date: "27/05/2026", status: "Đã duyệt" },
+                { id: 3, title: "Source code Đồ án Cơ sở dữ liệu", author: "Lê Hoàng C", date: "25/05/2026", status: "Chờ xử lý" }
+            ];
 
-    setTimeout(function () {
+            if (!localStorage.getItem("documents")) {
+                localStorage.setItem("documents", JSON.stringify(DEFAULT_DOCUMENTS));
+            }
 
-        document.getElementById("loader-wrapper").style.display = "none";
+            // Hàm vẽ bảng danh sách từ localStorage
+            function renderDocuments() {
+                const docs = JSON.parse(localStorage.getItem("documents"));
+                const tbody = $(".table-custom tbody");
+                tbody.empty();
 
-    }, 700);
+                docs.forEach(doc => {
+                    const badgeClass = doc.status === "Đã duyệt" ? "badge-success" : "badge-warning";
+                    
+                    // Tạo nút chức năng linh hoạt dựa vào trạng thái hiện tại
+                    const actionBtn = doc.status === "Chờ xử lý" 
+                        ? `<button class="btn-action btn-approve btn-sm me-1" data-id="${doc.id}"><i class="fa-solid fa-check text-success"></i> Duyệt</button>` 
+                        : `<button class="btn-action btn-unapprove btn-sm me-1" data-id="${doc.id}"><i class="fa-solid fa-rotate-left text-warning"></i> Hủy duyệt</button>`;
 
-});
+                    const row = `
+                        <tr data-id="${doc.id}">
+                            <td class="fw-medium">${doc.title}</td>
+                            <td>${doc.author}</td>
+                            <td>${doc.date}</td>
+                            <td><span class="badge-custom ${badgeClass}">${doc.status}</span></td>
+                            <td class="text-end">
+                                ${actionBtn}
+                                <button class="btn-action btn-delete btn-sm text-danger" data-id="${doc.id}"><i class="fa-solid fa-trash-can"></i> Xóa</button>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.append(row);
+                });
+                
+                // Cập nhật số lượng Tổng số ghi chú hiển thị ở ô thống kê
+                $(".stat-card:eq(0) .stat-info p").text(docs.length);
+            }
 
-</script>
+            // 1. Logic Duyệt / Hủy Duyệt tài liệu
+            $(document).on("click", ".btn-approve, .btn-unapprove", function() {
+                const id = $(this).data("id");
+                let docs = JSON.parse(localStorage.getItem("documents"));
+                
+                docs = docs.map(doc => {
+                    if (doc.id === id) {
+                        doc.status = doc.status === "Chờ xử lý" ? "Đã duyệt" : "Chờ xử lý";
+                    }
+                    return doc;
+                });
 
-<script src="./json/app.js"></script>
+                localStorage.setItem("documents", JSON.stringify(docs));
+                renderDocuments();
+            });
 
-<script src="./json/admin.js"></script>
+            // 2. Logic Xóa tài liệu khỏi danh sách
+            $(document).on("click", ".btn-delete", function() {
+                if (!confirm("Bạn có chắc chắn muốn xóa tài liệu này không?")) return;
+                
+                const id = $(this).data("id");
+                let docs = JSON.parse(localStorage.getItem("documents"));
+                
+                docs = docs.filter(doc => doc.id !== id);
 
+                localStorage.setItem("documents", JSON.stringify(docs));
+                renderDocuments();
+            });
+
+            // 3. Logic Xử lý sự kiện bấm "Lưu tài liệu" trên Modal tự nhập
+            $("#saveDocBtn").click(function() {
+                const title = $("#docTitleInput").val().trim();
+                const status = $("#docStatusInput").val();
+
+                if (title === "") {
+                    alert("Vui lòng điền tiêu đề tài liệu!");
+                    return;
+                }
+
+                let docs = JSON.parse(localStorage.getItem("documents"));
+                const today = new Date().toLocaleDateString('vi-VN');
+
+                // Khởi tạo đối tượng tài liệu theo thông tin người dùng nhập vào
+                const newDoc = {
+                    id: Date.now(),
+                    title: title,
+                    author: username, // Lấy trực tiếp tên tài khoản admin đang đăng nhập
+                    date: today,
+                    status: status
+                };
+
+                docs.unshift(newDoc); // Đẩy tài liệu mới lên vị trí đầu tiên của mảng
+                localStorage.setItem("documents", JSON.stringify(docs));
+                
+                // Reset form và đóng Hộp thoại
+                $("#docTitleInput").val("");
+                $("#docStatusInput").val("Chờ xử lý");
+                $("#addDocModal").modal("hide");
+
+                // Vẽ lại giao diện bảng mới
+                renderDocuments();
+            });
+
+            // Thực thi vẽ bảng lần đầu khi truy cập trang
+            renderDocuments();
+        });
+    </script>
 </body>
-
 </html>

@@ -1,0 +1,26 @@
+# 📚 StudyNotes - Nền tảng chia sẻ tài liệu học tập
+
+StudyNotes là một ứng dụng web hiện đại giúp sinh viên dễ dàng tìm kiếm, quản lý và chia sẻ các tài liệu học tập (Giáo trình, đề thi, slide...).
+
+## 🚀 Tính năng chính
+- **Người dùng:** Tìm kiếm, lọc theo môn học, xem chi tiết tài liệu, yêu thích và tải xuống.
+- **Admin:** Quản lý toàn bộ tài liệu (Thêm, Sửa, Xóa, Duyệt), thống kê lượt xem/tải.
+- **Giao diện:** Modern UI, Dark mode, Responsive hoàn hảo.
+
+## 🛠 Công nghệ sử dụng
+- **Frontend:** HTML5, CSS3 (Custom Glassmorphism), Bootstrap 5.
+- **Library:** jQuery (Xử lý DOM & AJAX).
+- **Backend:** MockAPI.io (RESTful API).
+- **Storage:** LocalStorage (Lưu trạng thái Darkmode & Favorites).
+
+## 📂 Cấu trúc thư mục
+- `index.html`: Trang chủ công cộng.
+- `admin.html`: Bảng điều khiển quản trị.
+- `login.html`: Trang đăng nhập hệ thống.
+- `css/style.css`: File thiết kế giao diện chính.
+- `json/`: Chứa các file xử lý logic Javascript.
+
+## 📖 Hướng dẫn chạy dự án
+1. Thay đổi URL API trong `json/api.js` bằng URL MockAPI cá nhân.
+2. Mở `index.html` bằng trình duyệt hoặc Live Server.
+3. Đăng nhập Admin: **admin** / **123456**.

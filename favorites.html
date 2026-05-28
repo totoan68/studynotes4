@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyNotes - Tài liệu yêu thích</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0f172a; color: #fff; margin:0; overflow-x: hidden; }
+        .custom-navbar { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 0; }
+        .logo-box { background: linear-gradient(135deg, #4f46e5, #7c3aed); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .logo-text { font-weight: 800; font-size: 1.3rem; letter-spacing: -0.5px; }
+        .logo-sub { font-size: 0.75rem; color: #94a3b8; display: block; margin-top: -4px; }
+        .btn-dashboard { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #fff; text-decoration: none; padding: 10px 24px; border-radius: 30px; font-weight: 600; display: inline-block; transition: transform 0.2s; }
+        .btn-dashboard:hover { transform: translateY(-2px); color: #fff; }
+        
+        .page-header { padding: 140px 0 40px 0; background: radial-gradient(circle at top left, rgba(239, 68, 68, 0.1), transparent 40%); border-bottom: 1px solid rgba(255,255,255,0.02); }
+        .page-title { font-size: 2.5rem; font-weight: 900; letter-spacing: -0.5px; }
+        .page-title span { background: linear-gradient(135deg, #f43f5e, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .page-desc { color: #94a3b8; font-size: 1rem; margin-top: 8px; }
+
+        .content-section { padding: 50px 0 100px 0; background: #0b111e; min-vh-100; }
+        
+        .doc-card { background: rgba(30, 41, 59, 0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 24px; transition: all 0.3s ease; height: 100%; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+        .doc-card:hover { transform: translateY(-5px); border-color: rgba(239, 68, 68, 0.3); background: rgba(30, 41, 59, 0.7); box-shadow: 0 10px 30px rgba(239, 68, 68, 0.05); }
+        .doc-badge { display: inline-block; background: rgba(56, 189, 248, 0.1); color: #38bdf8; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+        .doc-title { font-size: 1.15rem; font-weight: 700; line-height: 1.4; margin-bottom: 10px; color: #f8fafc; padding-right: 25px; }
+        .doc-author { color: #64748b; font-size: 0.85rem; margin-bottom: 20px; }
+        .doc-meta { display: flex; align-items: center; gap: 16px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 16px; font-size: 0.85rem; color: #94a3b8; }
+        .doc-meta i { color: #475569; }
+        
+        .btn-download-now { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s; margin-left: auto; cursor: pointer; }
+        .btn-download-now:hover { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+
+        .btn-remove-fav { position: absolute; top: 22px; right: 22px; background: none; border: none; color: #ef4444; font-size: 1.25rem; cursor: pointer; transition: all 0.2s; padding: 4px; z-index: 10; }
+        .btn-remove-fav:hover { transform: scale(1.2); color: #f87171; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark custom-navbar fixed-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-3" href="index.html">
+            <div class="logo-box"><i class="fas fa-book-open"></i></div>
+            <div>
+                <div class="logo-text">StudyNotes</div>
+                <small class="logo-sub">Learn Smarter</small>
+            </div>
+        </a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item"><a class="nav-link" href="index.html"><i class="fas fa-house me-2"></i>Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link active" href="favorite.html"><i class="fas fa-heart me-2"></i>Yêu thích</a></li>
+                <li class="nav-item"><a class="nav-link" href="index.html#documents-area"><i class="fas fa-folder me-2"></i>Tài liệu</a></li>
+                <li class="nav-item"><a class="nav-link" href="admin.html"><i class="fas fa-user-shield me-2"></i>Admin</a></li>
+                <li class="nav-item ms-lg-3"><a href="admin.html" class="btn-dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<header class="page-header">
+    <div class="container">
+        <h1 class="page-title"><i class="fas fa-heart text-danger me-2"></i>Tài liệu <span>Đã lưu</span></h1>
+        <p class="page-desc">Nơi lưu trữ các tài liệu học tập quan trọng mà bạn quan tâm để tiện theo dõi và ôn tập.</p>
+    </div>
+</header>
+
+<section class="content-section">
+    <div class="container">
+        <div class="row g-4" id="favoriteDocGrid">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-danger" role="status"></div>
+                <p class="text-muted mt-2">Đang tải danh sách tài liệu yêu thích...</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="json/api.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (!window.StudyAPI) return;
+
+        let allSubjects = [];
+
+        // Khởi chạy lấy danh mục môn học trước, sau đó lấy tài liệu yêu thích
+        window.StudyAPI.getAllSubjects()
+            .then(subs => {
+                allSubjects = subs || [];
+                renderFavoriteDocuments();
+            })
+            .catch(err => {
+                console.error("Lỗi cấu trúc hệ thống:", err);
+            });
+
+        function renderFavoriteDocuments() {
+            const grid = document.getElementById("favoriteDocGrid");
+            // Đọc mảng ID từ localStorage
+            const favorites = JSON.parse(localStorage.getItem('favDocs')) || [];
+
+            if (favorites.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center text-muted py-5">
+                        <i class="far fa-heart fa-3x mb-3 text-secondary"></i>
+                        <br>Danh sách yêu thích của bạn đang trống.
+                        <br><a href="index.html" class="btn btn-sm btn-outline-primary mt-3 px-4 rounded-pill">Quay lại trang chủ</a>
+                    </div>`;
+                return;
+            }
+
+            // Gọi API lấy toàn bộ tài liệu để lọc ra những phần tử nằm trong danh sách yêu thích
+            window.StudyAPI.getAllDocuments()
+                .then(docs => {
+                    const favDocs = docs ? docs.filter(d => favorites.includes(String(d.id))) : [];
+
+                    if (favDocs.length === 0) {
+                        grid.innerHTML = `
+                            <div class="col-12 text-center text-muted py-5">
+                                <i class="fas fa-folder-open fa-2x mb-3"></i><br>Không có dữ liệu tài liệu tương ứng.
+                            </div>`;
+                        return;
+                    }
+
+                    let html = "";
+                    favDocs.forEach(doc => {
+                        const subObj = allSubjects.find(s => String(s.id) === String(doc.subjectId));
+                        const subName = subObj ? subObj.name : "Học liệu";
+
+                        html += `
+                            <div class="col-md-6 col-lg-4 col-xl-3" id="fav-card-${doc.id}">
+                                <div class="doc-card">
+                                    <button class="btn-remove-fav" data-id="${doc.id}" title="Xóa khỏi mục yêu thích">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+
+                                    <div>
+                                        <span class="doc-badge"><i class="fas fa-bookmark me-1"></i> ${subName}</span>
+                                        <h3 class="doc-title">${doc.title || "Tài liệu học tập"}</h3>
+                                        <div class="doc-author">Tác giả: ${doc.author || "Sinh viên"}</div>
+                                    </div>
+                                    <div class="doc-meta">
+                                        <span><i class="far fa-eye me-1"></i> ${doc.views || 0}</span>
+                                        <span><i class="fas fa-download me-1"></i> ${doc.downloads || 0}</span>
+                                        <div class="btn-download-now" data-id="${doc.id}" data-views="${doc.views || 0}" data-downloads="${doc.downloads || 0}" title="Tải xuống tài liệu">
+                                            <i class="fas fa-arrow-down"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    grid.innerHTML = html;
+
+                    // Xử lý sự kiện hủy yêu thích (Xóa thẻ khỏi giao diện ngay lập tức)
+                    grid.querySelectorAll(".btn-remove-fav").forEach(btn => {
+                        btn.addEventListener("click", function() {
+                            const docId = String(this.dataset.id);
+                            let currentFavs = JSON.parse(localStorage.getItem('favDocs')) || [];
+                            
+                            // Lọc bỏ ID vừa click
+                            currentFavs = currentFavs.filter(id => id !== docId);
+                            localStorage.setItem('favDocs', JSON.stringify(currentFavs));
+
+                            // Xóa hiệu ứng mượt thẻ đó trên màn hình
+                            const cardElement = document.getElementById(`fav-card-${docId}`);
+                            if (cardElement) {
+                                cardElement.remove();
+                            }
+
+                            // Nếu sau khi xóa không còn phần tử nào, hiển thị thông báo trống
+                            if (currentFavs.length === 0) {
+                                renderFavoriteDocuments();
+                            }
+                        });
+                    });
+
+                    // Xử lý sự kiện download tài liệu
+                    grid.querySelectorAll(".btn-download-now").forEach(btn => {
+                        btn.addEventListener("click", function(e) {
+                            e.preventDefault();
+                            const docId = this.dataset.id;
+                            const cViews = Number(this.dataset.views);
+                            const cDownloads = Number(this.dataset.downloads);
+
+                            Promise.all([
+                                window.StudyAPI.incrementViews(docId, cViews),
+                                window.StudyAPI.incrementDownloads(docId, cDownloads)
+                            ])
+                            .then(() => {
+                                alert(`Đang tải xuống tài liệu #${docId}!`);
+                                renderFavoriteDocuments(); // Cập nhật lại số liệu trên view
+                            });
+                        });
+                    });
+
+                })
+                .catch(err => {
+                    console.error("Lỗi lấy dữ liệu chi tiết yêu thích:", err);
+                    grid.innerHTML = `<div class="col-12 text-center text-danger py-4">Có lỗi xảy ra khi lấy dữ liệu tài liệu!</div>`;
+                });
+        }
+    });
+</script>
+</body>
+</html>

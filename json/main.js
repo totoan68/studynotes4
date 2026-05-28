@@ -1,348 +1,501 @@
-var allDocs = [];
-var currentPage = 1;
-var limitPerPage = 6;
+/**
+ * ============================================================
+ * StudyNotes - Main.js (FULL VERSION - COMPLETED)
+ * ============================================================
+ * Trang chủ:
+ * - Render documents
+ * - Filter / Search / Sort
+ * - Detail modal (Tích hợp tự động tăng views)
+ * - Favorites 
+ * - Dark mode
+ * - Infinite Load
+ * ============================================================
+ */
 
-document.addEventListener("DOMContentLoaded", function () {
+const State = {
+  allDocuments: [],
+  allSubjects: [],
+  displayed: [],
+  currentCount: 0,
+  pageSize: 9,
 
-  loadClientData();
+  filters: {
+    search: "",
+    subject: "",
+    year: "",
+    sort: "newest"
+  }
+};
 
-  document.getElementById("filterSubject")
-    .addEventListener("change", function () {
-      currentPage = 1;
-      renderFilteredDocs();
-    });
+const Els = {
+  grid: () => document.getElementById("docGrid"),
+  loadMoreBtn: () => document.getElementById("loadMoreBtn"),
+  loadMoreWrap: () => document.getElementById("loadMoreWrap"),
 
-  document.getElementById("filterYear")
-    .addEventListener("change", function () {
-      currentPage = 1;
-      renderFilteredDocs();
-    });
+  filterSearch: () => document.getElementById("filterSearch"),
+  filterSubject: () => document.getElementById("filterSubject"),
+  filterYear: () => document.getElementById("filterYear"),
+  filterSort: () => document.getElementById("filterSort"),
 
-  document.getElementById("searchInput")
-    .addEventListener("input", function () {
-      currentPage = 1;
-      renderFilteredDocs();
-    });
+  heroSearch: () => document.getElementById("heroSearchInput"),
+  navSearch: () => document.getElementById("navSearchInput"),
 
-  document.getElementById("uploadForm")
-    .addEventListener("submit", handleStudentUpload);
+  statDocs: () => document.getElementById("statDocs"),
+  statDownloads: () => document.getElementById("statDownloads"),
+  statSubjects: () => document.getElementById("statSubjects"),
+  statUsers: () => document.getElementById("statUsers"),
 
+  docCount: () => document.getElementById("docCountBadge")
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof Utils !== "undefined") {
+    Utils.applyTheme(Utils.getTheme());
+    updateThemeIcon();
+    Utils.initScrollToTop();
+    Utils.initFadeUp();
+  }
+
+  bindEvents();
+  loadInitialData();
+
+  document.getElementById("darkToggle")?.addEventListener("click", () => {
+    if (typeof Utils !== "undefined") {
+      Utils.toggleTheme();
+      updateThemeIcon();
+    }
+  });
 });
 
-function loadClientData() {
+/* ============================================================
+   LOAD DATA
+============================================================ */
 
-  getDocuments()
+async function loadInitialData() {
+  if (typeof Utils !== "undefined" && Els.grid()) {
+    Els.grid().innerHTML = Utils.createSkeletonCards(6);
+  }
 
-    .then(function (data) {
+  try {
+    const [docs, subjects] = await Promise.all([
+      StudyAPI.getAllDocuments(),
+      StudyAPI.getAllSubjects()
+    ]);
 
-      allDocs = data;
+    // Chỉ hiển thị tài liệu đã được Approved ra trang chủ để chuyên nghiệp
+    State.allDocuments = docs ? docs.filter(d => d.status === "Approved") : [];
+    State.allSubjects = subjects || [];
 
-      renderFilteredDocs();
+    populateSubjects();
+    updateStats();
+    applyFiltersAndRender();
 
-    });
-
+  } catch (err) {
+    console.error(err);
+    if (Els.grid()) {
+      Els.grid().innerHTML = `
+        <div class="col-12">
+          <div class="empty-state">
+            <div class="empty-icon">😢</div>
+            <h3>Không thể tải dữ liệu</h3>
+            <p>Kiểm tra API hoặc internet.</p>
+          </div>
+        </div>
+      `;
+    }
+  }
 }
 
-function renderFilteredDocs() {
+/* ============================================================
+   STATS
+============================================================ */
 
-  var subject =
-    document.getElementById("filterSubject").value;
+function updateStats() {
+  const docs = State.allDocuments;
+  const totalDownloads = docs.reduce((s, d) => s + (Number(d.downloads) || 0), 0);
+  const uniqueSubjects = new Set(docs.map(d => d.subject)).size;
 
-  var year =
-    document.getElementById("filterYear").value;
+  if (typeof Utils !== "undefined") {
+    Utils.animateCounter(Els.statDocs(), docs.length);
+    Utils.animateCounter(Els.statDownloads(), totalDownloads);
+    Utils.animateCounter(Els.statSubjects(), uniqueSubjects);
+    Utils.animateCounter(Els.statUsers(), docs.length * 10);
+  }
+}
 
-  var keyword =
-    document.getElementById("searchInput")
-      .value
-      .toLowerCase();
+/* ============================================================
+   SUBJECT DROPDOWN
+============================================================ */
 
-  var filtered = allDocs.filter(function (doc) {
+function populateSubjects() {
+  const select = Els.filterSubject();
+  if (!select) return;
 
-    var matchesSubject =
-      subject === "all" || doc.subject === subject;
+  select.innerHTML = `<option value="">Tất cả môn học</option>`;
+  State.allSubjects.forEach(sub => {
+    const opt = document.createElement("option");
+    opt.value = sub.name;
+    opt.textContent = sub.name;
+    select.appendChild(opt);
+  });
+}
 
-    var matchesYear =
-      year === "all" || doc.year === year;
+/* ============================================================
+   EVENTS
+============================================================ */
 
-    var matchesKeyword =
-      doc.title.toLowerCase().includes(keyword) ||
+function bindEvents() {
+  if (typeof Utils === "undefined") return;
 
-      (doc.description &&
-        doc.description.toLowerCase().includes(keyword));
+  Els.filterSearch()?.addEventListener("input", Utils.debounce(e => {
+    State.filters.search = e.target.value.trim().toLowerCase();
+    resetAndRender();
+  }, 300));
 
-    return (
-      matchesSubject &&
-      matchesYear &&
-      matchesKeyword &&
-      (doc.status === "Approved" || doc.status === undefined)
-    );
+  Els.heroSearch()?.addEventListener("input", Utils.debounce(e => {
+    State.filters.search = e.target.value.trim().toLowerCase();
+    resetAndRender();
+  }, 300));
 
+  Els.navSearch()?.addEventListener("input", Utils.debounce(e => {
+    State.filters.search = e.target.value.trim().toLowerCase();
+    resetAndRender();
+  }, 300));
+
+  document.getElementById("heroSearchBtn")?.addEventListener("click", () => {
+    State.filters.search = Els.heroSearch().value.trim().toLowerCase();
+    resetAndRender();
+    document.getElementById("docGrid")?.scrollIntoView({ behavior: "smooth" });
   });
 
-  document.getElementById("totalCount").innerText =
-    "Tìm thấy " + filtered.length + " tài liệu";
+  Els.filterSubject()?.addEventListener("change", e => {
+    State.filters.subject = e.target.value;
+    resetAndRender();
+  });
 
-  renderPagination(filtered.length);
+  Els.filterYear()?.addEventListener("change", e => {
+    State.filters.year = e.target.value;
+    resetAndRender();
+  });
 
-  var start =
-    (currentPage - 1) * limitPerPage;
+  Els.filterSort()?.addEventListener("change", e => {
+    State.filters.sort = e.target.value;
+    resetAndRender();
+  });
 
-  var paginatedDocs =
-    filtered.slice(start, start + limitPerPage);
-
-  renderDocCards(paginatedDocs);
-
+  Els.loadMoreBtn()?.addEventListener("click", loadMoreCards);
 }
 
-function renderDocCards(docs) {
+/* ============================================================
+   FILTERS LOGIC
+============================================================ */
 
-  var listContainer =
-    document.getElementById("documentList");
+function applyFilters(docs) {
+  let result = [...docs];
+  const { search, subject, year, sort } = State.filters;
 
-  listContainer.innerHTML = "";
+  if (search) {
+    result = result.filter(doc => {
+      return (
+        (doc.title || "").toLowerCase().includes(search) ||
+        (doc.subject || "").toLowerCase().includes(search) ||
+        (doc.description || "").toLowerCase().includes(search)
+      );
+    });
+  }
+
+  if (subject) {
+    result = result.filter(doc => doc.subject === subject);
+  }
+
+  if (year) {
+    result = result.filter(doc => String(doc.year) === String(year));
+  }
+
+  switch (sort) {
+    case "views":
+      result.sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+      break;
+    case "downloads":
+      result.sort((a, b) => (Number(b.downloads) || 0) - (Number(a.downloads) || 0));
+      break;
+    case "oldest":
+      result.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      break;
+    default:
+      result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+
+  return result;
+}
+
+function resetAndRender() {
+  State.currentCount = 0;
+  applyFiltersAndRender();
+}
+
+function applyFiltersAndRender() {
+  State.displayed = applyFilters(State.allDocuments);
+  renderCards();
+}
+
+/* ============================================================
+   RENDER CARDS
+============================================================ */
+
+function renderCards() {
+  const grid = Els.grid();
+  if (!grid) return;
+
+  const docs = State.displayed.slice(0, State.pageSize);
+  State.currentCount = docs.length;
 
   if (docs.length === 0) {
-
-    listContainer.innerHTML = `
-    
-    <div class="col-12 text-center py-5">
-
-      <i class="fa-solid fa-folder-open fa-3x mb-4 text-secondary"></i>
-
-      <h4 class="fw-bold">
-        Không tìm thấy tài liệu
-      </h4>
-
-    </div>
-    
+    grid.innerHTML = `
+      <div class="col-12">
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h3>Không tìm thấy tài liệu phù hợp</h3>
+        </div>
+      </div>
     `;
-
+    updateCount();
+    toggleLoadMore();
     return;
   }
 
-  docs.forEach(function (doc) {
+  grid.innerHTML = docs.map(createCard).join("");
+  bindCardEvents();
 
-    var card = document.createElement("div");
+  if (typeof Utils !== "undefined") {
+    Utils.initLazyLoad();
+  }
+  updateCount();
+  toggleLoadMore();
+}
 
-    card.className = "col-md-6 col-lg-4";
+function loadMoreCards() {
+  const next = State.displayed.slice(State.currentCount, State.currentCount + State.pageSize);
 
-    card.setAttribute("data-aos", "zoom-in");
-
-    card.innerHTML = `
-
-    <div class="card h-100">
-
-      <div class="card-body p-4 d-flex flex-column">
-
-        <div class="d-flex justify-content-between align-items-center mb-3">
-
-          <span class="badge bg-success-subtle text-success px-3 py-2">
-
-            ${doc.subject}
-
-          </span>
-
-          <small class="text-muted">
-
-            <i class="fa-solid fa-graduation-cap me-1"></i>
-
-            ${doc.year}
-
-          </small>
-
-        </div>
-
-        <h5 class="card-title fw-bold mb-3">
-
-          ${doc.title}
-
-        </h5>
-
-        <p class="text-secondary flex-grow-1">
-
-          ${doc.description || "Tài liệu học tập chất lượng cao."}
-
-        </p>
-
-        <div class="d-flex justify-content-between align-items-center mt-4">
-
-          <small class="text-muted">
-
-            <i class="fa-regular fa-eye me-1"></i>
-
-            ${doc.views || 0} lượt xem
-
-          </small>
-
-          <div class="d-flex gap-2">
-
-            <button
-              class="btn btn-light"
-              onclick="toggleFavorite(this)"
-            >
-
-              <i class="fa-regular fa-heart text-danger"></i>
-
-            </button>
-
-            <a
-              href="${doc.downloadLink}"
-              target="_blank"
-              class="btn btn-success"
-              onclick="handleViewCount('${doc.id}', ${doc.views || 0})"
-            >
-
-              <i class="fa-solid fa-download me-2"></i>
-
-              Download
-
-            </a>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    `;
-
-    listContainer.appendChild(card);
-
+  next.forEach(doc => {
+    const div = document.createElement("div");
+    div.className = "col-lg-4 col-md-6 mb-4";
+    div.innerHTML = createCard(doc);
+    Els.grid().appendChild(div);
   });
 
+  State.currentCount += next.length;
+  bindCardEvents();
+  toggleLoadMore();
 }
 
-function renderPagination(totalItems) {
-
-  var totalPages =
-    Math.ceil(totalItems / limitPerPage);
-
-  var pagContainer =
-    document.getElementById("pagination");
-
-  pagContainer.innerHTML = "";
-
-  if (totalPages <= 1) return;
-
-  for (let i = 1; i <= totalPages; i++) {
-
-    var btn = document.createElement("button");
-
-    btn.className =
-      "btn " +
-      (i === currentPage
-        ? "btn-success"
-        : "btn-light");
-
-    btn.innerText = i;
-
-    btn.addEventListener("click", function () {
-
-      currentPage = i;
-
-      renderFilteredDocs();
-
-    });
-
-    pagContainer.appendChild(btn);
-
-  }
-
-}
-
-function handleViewCount(id, currentViews) {
-
-  var updatedData = {
-    views: currentViews + 1
-  };
-
-  updateDocument(id, updatedData)
-
-    .then(function () {
-
-      loadClientData();
-
-    });
-
-}
-
-function toggleFavorite(btn) {
-
-  var icon = btn.querySelector("i");
-
-  if (icon.classList.contains("fa-regular")) {
-
-    icon.classList.replace("fa-regular", "fa-solid");
-
+function toggleLoadMore() {
+  const remain = State.displayed.length - State.currentCount;
+  if (remain > 0) {
+    Els.loadMoreWrap()?.classList.remove("d-none");
+    Els.loadMoreBtn().innerHTML = `<i class="fas fa-plus me-2"></i>Xem thêm (${remain})`;
   } else {
+    Els.loadMoreWrap()?.classList.add("d-none");
+  }
+}
 
-    icon.classList.replace("fa-solid", "fa-regular");
+function updateCount() {
+  if (Els.docCount()) {
+    Els.docCount().textContent = `${State.displayed.length} tài liệu`;
+  }
+}
 
+/* ============================================================
+   CREATE COMPONENT CARD
+============================================================ */
+
+function createCard(doc) {
+  if (typeof Utils === "undefined") return "";
+  const fav = Utils.isFavorite(doc.id);
+
+  return `
+    <div class="col-lg-4 col-md-6 mb-4">
+      <div class="doc-card fade-up" data-id="${doc.id}">
+        <div class="card-thumbnail">
+          ${doc.thumbnail ? `<img src="${doc.thumbnail}" alt="${doc.title}">` : `<div class="thumb-placeholder">📄</div>`}
+          <button class="fav-btn ${fav ? "active" : ""}" data-id="${doc.id}">
+            <i class="${fav ? "fas" : "far"} fa-heart"></i>
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="card-subject">
+            ${Utils.getSubjectIcon(doc.subject)}
+            ${doc.subject || "Khác"}
+          </div>
+          <h3 class="card-title">${Utils.escapeHtml(doc.title)}</h3>
+          <p class="card-desc">${Utils.truncate(doc.description, 90)}</p>
+          <div class="card-meta">
+            <span><i class="fas fa-eye"></i> ${Utils.formatNumber(doc.views || 0)}</span>
+            <span><i class="fas fa-download"></i> ${Utils.formatNumber(doc.downloads || 0)}</span>
+            <span><i class="fas fa-calendar"></i> ${doc.year || "N/A"}</span>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-view btn-detail" data-id="${doc.id}">Chi tiết</button>
+            <button class="btn btn-download custom-dl-btn" data-id="${doc.id}" data-link="${doc.downloadLink || '#'}">Tải</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   CARD INTERACTIONS (Xử lý Click thực tế)
+============================================================ */
+
+function bindCardEvents() {
+  // Sự kiện nút chi tiết
+  document.querySelectorAll(".btn-detail").forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      openDetailModal(btn.dataset.id);
+    };
+  });
+
+  // Sự kiện nút Tải xuống ngoài danh sách Card
+  document.querySelectorAll(".custom-dl-btn").forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      const downloadLink = btn.dataset.link;
+      handleDownloadAction(id, downloadLink);
+    };
+  });
+
+  // Sự kiện nút Yêu thích (Bật/Tắt)
+  document.querySelectorAll(".fav-btn").forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      if (typeof Utils === "undefined") return;
+
+      const added = Utils.toggleFavorite(btn.dataset.id);
+      btn.classList.toggle("active");
+      btn.innerHTML = `<i class="${added ? "fas" : "far"} fa-heart"></i>`;
+
+      Utils.showToast(added ? "Đã thêm vào mục yêu thích" : "Đã bỏ mục yêu thích", "success");
+    };
+  });
+
+  // Nhấn vào vùng bất kỳ của Card để xem chi tiết & tăng view
+  document.querySelectorAll(".doc-card").forEach(card => {
+    card.onclick = () => {
+      openDetailModal(card.dataset.id);
+    };
+  });
+}
+
+/* ============================================================
+   MODAL DETAIL & DOWNLOAD ACTION
+============================================================ */
+
+async function openDetailModal(id) {
+  const doc = State.allDocuments.find(d => String(d.id) === String(id));
+  if (!doc) return;
+
+  if (typeof Utils === "undefined") return;
+
+  // Gọi API tăng lượt xem ngầm ngay khi mở Modal
+  try {
+    const updatedDoc = await StudyAPI.incrementViews(doc.id, doc.views);
+    doc.views = updatedDoc.views; // Cập nhật dữ liệu tạm trong State
+    updateStats();
+  } catch (err) {
+    console.error("Lỗi tự động tăng lượt xem:", err);
   }
 
-}
+  const modal = document.getElementById("detailModalContent");
+  if (!modal) return;
 
-function handleStudentUpload(e) {
+  modal.innerHTML = `
+    <div class="modal-header detail-modal-header">
+      <h4 class="modal-title">${Utils.escapeHtml(doc.title)}</h4>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body p-4">
+      ${doc.thumbnail ? `<img src="${doc.thumbnail}" class="img-fluid rounded mb-4">` : ""}
+      <p>${Utils.escapeHtml(doc.description)}</p>
+      <ul class="detail-info-list">
+        <li><span>Môn học</span><span>${doc.subject}</span></li>
+        <li><span>Năm học</span><span>${doc.year}</span></li>
+        <li><span>Lượt xem</span><span id="modal-views-count">${Utils.formatNumber(doc.views || 0)}</span></li>
+        <li><span>Lượt tải</span><span id="modal-downloads-count">${Utils.formatNumber(doc.downloads || 0)}</span></li>
+        <li><span>Ngày tạo</span><span>${Utils.formatDate(doc.createdAt)}</span></li>
+      </ul>
+      <div class="mt-4 d-grid">
+        <button id="modalDownloadBtn" class="btn btn-primary-gradient">
+          <i class="fas fa-download me-2"></i> Tải tài liệu ngay
+        </button>
+      </div>
+    </div>
+  `;
 
-  e.preventDefault();
-
-  var title =
-    document.getElementById("title").value.trim();
-
-  var subject =
-    document.getElementById("subject").value.trim();
-
-  var year =
-    document.getElementById("year").value.trim();
-
-  var description =
-    document.getElementById("description").value.trim();
-
-  var downloadLink =
-    document.getElementById("downloadLink").value.trim();
-
-  var newDoc = {
-
-    title: title,
-
-    subject: subject,
-
-    year: year,
-
-    description: description,
-
-    downloadLink: downloadLink,
-
-    status: "Pending",
-
-    views: 0
-
+  // Gán sự kiện click tải file ngay trong Modal
+  document.getElementById("modalDownloadBtn").onclick = () => {
+    handleDownloadAction(doc.id, doc.downloadLink);
   };
 
-  addDocument(newDoc)
+  const bsModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("detailModal"));
+  bsModal.show();
 
-    .then(function () {
-
-      alert("Upload tài liệu thành công!");
-
-      document.getElementById("uploadForm").reset();
-
-      loadClientData();
-
-    });
-
+  // Khi đóng modal, render lại danh sách card để thấy số Lượt Xem mới nhảy số
+  document.getElementById("detailModal").addEventListener('hidden.bs.modal', function () {
+    renderCards();
+  }, { once: true });
 }
 
-/* LOADER */
+// Hàm cốt lõi: Tăng số lượng tải lên server và mở luồng tải file thật về máy
+async function handleDownloadAction(id, downloadLink) {
+  const doc = State.allDocuments.find(d => String(d.id) === String(id));
+  if (!doc) return;
 
-window.addEventListener("load", function () {
+  try {
+    // 1. Tăng lượt tải trên máy chủ
+    const updatedDoc = await StudyAPI.incrementDownloads(id, doc.downloads);
+    doc.downloads = updatedDoc.downloads; // Lưu lại số lượt tải mới vào bộ nhớ tạm
+    
+    // Cập nhật số liệu hiển thị tức thì trên Modal nếu đang mở
+    const modalDlWrap = document.getElementById("modal-downloads-count");
+    if (modalDlWrap && typeof Utils !== "undefined") {
+      modalDlWrap.textContent = Utils.formatNumber(doc.downloads);
+    }
+    updateStats();
 
-  setTimeout(function () {
+    // 2. Kích hoạt trình duyệt tải tệp tin thực tế xuống máy người dùng
+    if (downloadLink && downloadLink !== "#") {
+      const linkTrigger = document.createElement('a');
+      linkTrigger.href = downloadLink;
+      linkTrigger.setAttribute('download', '');
+      linkTrigger.target = '_blank';
+      document.body.appendChild(linkTrigger);
+      linkTrigger.click();
+      document.body.removeChild(linkTrigger);
+    }
 
-    document.getElementById("loader-wrapper").style.display = "none";
+    if (typeof Utils !== "undefined") {
+      Utils.showToast("Đang tiến hành tải xuống tài liệu...", "success");
+    }
+    
+    // Vẽ lại giao diện card chính
+    renderCards();
 
-  }, 700);
+  } catch (err) {
+    console.error("Lỗi khi tải tài liệu:", err);
+  }
+}
 
-});
+/* ============================================================
+   THEME ICON
+============================================================ */
+
+function updateThemeIcon() {
+  const btn = document.getElementById("darkToggle");
+  if (!btn || typeof Utils === "undefined") return;
+
+  const dark = Utils.getTheme() === "dark";
+  btn.innerHTML = dark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+}
